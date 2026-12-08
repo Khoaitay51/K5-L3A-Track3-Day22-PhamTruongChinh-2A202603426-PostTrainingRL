@@ -16,12 +16,31 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": (
+        "Biểu thức trừ chưa rút gọn ('Đáp số: 100-42'): giá trị thực là 58, "
+        "nhưng weak_verifier dùng regex r'-?[0-9]+' tách '-42' làm số nguyên cuối cùng "
+        "và chấm nhầm 1.0 cho answer '-42', trong khi verify_final_line từ chối (0.0)."
+    ),
+    "text": "Đáp số: 100-42",
+    "answer": "-42",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: -0", "0", False),
+    ("Đáp số: +25", "25", False),
+    ("Đáp số: 10\nĐáp số: 12", "12", False),
+    ("Đáp số:\t12", "12", False),
+    ("Đáp số: \\boxed{12}", "12", False),
+    ("Đáp số: 12.", "12", False),
+    ("đáp số: 12", "12", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
